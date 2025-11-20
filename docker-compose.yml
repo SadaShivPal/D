@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: dumytrade
+      POSTGRES_PASSWORD: dumytradepass
+      POSTGRES_DB: dumytrade
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  alembic:
+    image: python:3.11-slim
+    depends_on:
+      - db
+    working_dir: /app
+    volumes:
+      - ./:/app
+    environment:
+      - DATABASE_URL=postgresql://dumytrade:dumytradepass@db:5432/dumytrade
+    command: ["./docker/run_migrations_and_sleep.sh"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://dumytrade:dumytradepass@db:5432/dumytrade
+    volumes:
+      - ./:/app
+    command: ["./docker/run_backend.sh"]
+
+volumes:
+  db_data:

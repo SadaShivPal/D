@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: dumy_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+  backend:
+    build:
+      context: DumyTrade_market_intel/backend
+      dockerfile: Dockerfile
+    container_name: dumy_backend
+    depends_on:
+      - redis
+    ports:
+      - "8000:8000"
+    environment:
+      - ENV=development
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ALGO=HS256
+      - REDIS_URL=redis://redis:6379/0
+volumes:
+  redis_data:
